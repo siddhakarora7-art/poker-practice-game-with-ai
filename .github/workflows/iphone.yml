@@ -1,0 +1,34 @@
+# Compiles the iPhone app on a Mac whenever the app changes, to catch build errors early.
+# It makes an unsigned simulator build only. Nothing is sent to the App Store.
+name: iPhone build check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', 'js/**', 'css/**', 'index.html', '.github/workflows/iphone.yml']
+permissions:
+  contents: read
+concurrency:
+  group: iphone
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: app
+      - run: npm run sync
+        working-directory: app
+      - run: xcodebuild -version
+      - name: Compile for the simulator
+        working-directory: app/ios/App
+        run: xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Check the game is inside the app
+        run: |
+          APP=app/ios/App/build/Build/Products/Release-iphonesimulator/App.app
+          test -f "$APP/public/app.js" && test -f "$APP/PrivacyInfo.xcprivacy" && du -sh "$APP"
