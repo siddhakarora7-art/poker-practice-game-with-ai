@@ -13,6 +13,10 @@ A 3D Texas Hold'em trainer that runs in the browser. Practice chips only, no mon
 - Tests: `node --test tests/*.test.mjs`. Long-run coach check: `node tests/sim.mjs club 1 4000 v`.
 - Graphics can be forced with `?q=low|medium|high|ultra`.
 
+## Phone app
+
+`app/` holds the Android and iPhone versions. They wrap this same code and work offline. See [app/README.md](app/README.md).
+
 ## Credits
 Characters and seated motion capture: Microsoft Rocketbox Avatar Library, MIT (`assets/chars/LICENSE-Rocketbox.txt`). Court card art: Vector Playing Cards by Byron Knoll, public domain. Type: Archivo and Tilt Neon, SIL Open Font License. The penthouse, city, sky, lighting, cards, chips, sound and music were made for this project.
 

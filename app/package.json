@@ -1,0 +1,28 @@
+{
+  "name": "nightriver-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Android and iPhone shells for Nightriver Poker",
+  "scripts": {
+    "web": "node build.mjs",
+    "sync": "node build.mjs && cap sync",
+    "android": "npm run sync && cap open android",
+    "ios": "npm run sync && cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.3",
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "esbuild": "^0.28.2"
+  }
+}

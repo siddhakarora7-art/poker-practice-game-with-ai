@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nightriver Poker</string>
+    <string name="title_activity_main">Nightriver Poker</string>
+    <string name="package_name">com.nightriver.poker</string>
+    <string name="custom_url_scheme">com.nightriver.poker</string>
+</resources>

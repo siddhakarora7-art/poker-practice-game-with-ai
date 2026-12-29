@@ -13,7 +13,8 @@ export function volumes(f, m) { on = { fx: f, music: m }; if (!A) return; fx.gai
 function noise(t, dur, f0, f1, g, type = 'bandpass', q = .8) { const s = A.createBufferSource(); s.buffer = nz; const f = A.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); const a = A.createGain(); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .004); a.gain.exponentialRampToValueAtTime(.0004, t + dur); s.connect(f).connect(a).connect(fx); s.start(t, Math.random() * 2, dur + .05); }
 function tone(t, f, dur, g, type = 'sine', to = fx) { const o = A.createOscillator(), a = A.createGain(); o.type = type; o.frequency.value = f; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .003); a.gain.exponentialRampToValueAtTime(.0003, t + dur); o.connect(a).connect(to); o.start(t); o.stop(t + dur + .05); }
 function clink(t, g = 1) { const k = rnd(.92, 1.1); tone(t, 2650 * k, .055, .055 * g); tone(t, 4180 * k, .04, .04 * g); tone(t, 6900 * k, .022, .022 * g); tone(t, 940 * k, .035, .05 * g, 'triangle'); noise(t, .018, 5200, 3000, .09 * g); }
-export function sfx(n) {
+export const quiet = x => { if (A) x ? A.suspend() : A.resume().catch(() => { }); };
+export function sfx(n) { window.nrNative?.feel(n);
   if (!A || A.state !== 'running') return; const t = A.currentTime + .005;
   if (n === 'card') noise(t, .11, 1900, 5200, .20); else if (n === 'flip') { noise(t, .035, 3600, 1500, .28); noise(t + .03, .05, 1100, 500, .14); } else if (n === 'fold') noise(t, .20, 2600, 800, .13);
   else if (n === 'chip') clink(t, .6); else if (n === 'chips') { let x = t; for (let i = 0; i < 6; i++) { clink(x, rnd(.5, 1)); x += rnd(.022, .06); } } else if (n === 'chipsBig') { let x = t; for (let i = 0; i < 15; i++) { clink(x, rnd(.4, 1)); x += rnd(.016, .05); } }

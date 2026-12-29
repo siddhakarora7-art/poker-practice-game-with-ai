@@ -3,7 +3,7 @@ const KEY = 'nightriver.v1', fresh = () => ({ at: 0, lessons: {}, xp: 0, drills:
 export let S = fresh(); let doc = null, tm = null; const subs = new Set(), mem = {};
 try { const j = JSON.parse(localStorage.getItem(KEY)); if (j) S = merge(fresh(), j); } catch { }
 function merge(a, b) { return { ...a, ...b, stats: { ...a.stats, ...(b.stats || {}) }, lessons: { ...a.lessons, ...(b.lessons || {}) }, drills: { ...a.drills, ...(b.drills || {}) }, set: { ...a.set, ...(b.set || {}) } }; }
-export function save(now) { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { mem.x = S; } if (!doc) return; clearTimeout(tm); tm = setTimeout(push, now ? 0 : 2500); }
+export function save(now) { S.at = Date.now(); const js = JSON.stringify(S); try { localStorage.setItem(KEY, js); } catch { mem.x = S; } window.nrNative?.save(js); if (!doc) return; clearTimeout(tm); tm = setTimeout(push, now ? 0 : 2500); }
 let busy = false; async function push() { if (busy) { tm = setTimeout(push, 1500); return; } busy = true; try { await doc.set(JSON.parse(JSON.stringify({ ...S, hist: S.hist.slice(0, 12) }))); } catch { } busy = false; }
 export const onSync = f => subs.add(f);
 export async function connect() {
