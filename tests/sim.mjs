@@ -1,0 +1,10 @@
+// long-run check of the coach: node tests/sim.mjs level seed hands  -> winrate and fold-prediction calibration
+import{Table,rng}from'../js/engine.js';import{RangeBook,decide,styleAt,coach,STYLES}from'../js/brain.js';
+export function sim(level,seed,hands,iters=200){const ids=['coach','imani','walt','rosa','kenji','dez'],r=rng(seed),t=new Table({players:ids.map((id,i)=>({id,name:id,stack:200})),sb:1,bb:2,rand:r}),st=ids.map(id=>id==='coach'?STYLES.solid:styleAt(id,level));let net=0,sq=0;const cal={},by={},vs={};
+for(let h=0;h<hands;h++){for(const x of t.p)if(x.stack<200||x.stack>400)x.stack=200;const b=new RangeBook(t,st);t.startHand();b.start();const s0=t.p[0].start;let pend=null,last='pre';
+while(t.toAct>=0){const i=t.toAct,before=[...t.board],stt=t.street;let a;if(i===0){const c=coach(t,0,b,st,{iters,rand:r});a={type:c.best.type,to:c.best.to};last=stt+':'+a.type;if(stt!=='preflop'&&a.type==='raise'&&c.live.length===1){pend={p:c.best.foldEq,id:ids[c.live[0].seat],st:stt,ec:c.best.eqCalled}}}else a=decide(t,i,b,st[i],level,r);
+const ev=t.act(i,a);if(i!==0&&pend){const k=pend.st+' '+(pend.p<.2?'0-20':pend.p<.4?'20-40':pend.p<.6?'40-60':'60+');const q=cal[k]??=[0,0,0];q[0]++;q[1]+=pend.p;q[2]+=a.type==='fold';const w=vs[pend.id]??=[0,0,0];w[0]++;w[1]+=pend.p;w[2]+=a.type==='fold';pend=null}
+t.boardAt=before;for(const e of ev)b.apply(e);t.boardAt=null}
+const d=(t.p[0].stack-s0)/2;net+=d;sq+=d*d;(by[last]??=[0,0]);by[last][0]++;by[last][1]+=d}
+return{level,hands,bb100:net/hands*100,se:Math.sqrt(sq/hands-(net/hands)**2)/Math.sqrt(hands)*100,cal,vs,by}}
+if(process.argv[2]){const R=sim(process.argv[2],+process.argv[3],+process.argv[4]);console.log(R.level,'seed',process.argv[3],'bb/100',R.bb100.toFixed(1),'+-',R.se.toFixed(1));if(process.argv[5]){const f=o=>Object.entries(o).map(([k,v])=>`${k}: n${v[0]} pred ${(v[1]/v[0]).toFixed(2)} real ${(v[2]/v[0]).toFixed(2)}`).join('\n  ');console.log('  '+f(R.cal)+'\n  '+f(R.vs));console.log('  '+Object.entries(R.by).map(([k,v])=>`${k} n${v[0]} ${v[1].toFixed(0)}bb`).join(', '))}}

@@ -1,0 +1,21 @@
+<!DOCTYPE html><meta charset=utf8><style>body{margin:0;background:#222}</style><script type=importmap>{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script><script type=module>
+import * as T from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';import{RoomEnvironment}from'three/addons/environments/RoomEnvironment.js';
+const q=new URLSearchParams(location.search),r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);r.toneMapping=T.AgXToneMapping;r.toneMappingExposure=1.3;r.shadowMap.enabled=true;
+const s=new T.Scene();s.background=new T.Color('#3a4650');s.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.5;
+const c=new T.PerspectiveCamera(30,innerWidth/innerHeight,.05,50);
+const L=new T.SpotLight('#fff1dd',30,8,.8,.6);L.position.set(1,2.6,2.2);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.bias=-.0004;s.add(L,L.target);
+const tl=new T.TextureLoader(),tx=(f,srgb)=>{const t=tl.load('assets/tex/'+f);t.flipY=false;t.anisotropy=8;if(srgb)t.colorSpace=T.SRGBColorSpace;return t};
+const ids=(q.get('ids')||'dealer,imani,walt,rosa,kenji,dez').split(','),clip=q.get('clip')||'idle1',at=+q.get('t')||0;
+const an={};for(const g of'mf'){const j=await(await fetch(`assets/chars/anim_${g}.json`)).json();j.buf=await(await fetch(`assets/chars/anim_${g}.bin`)).arrayBuffer();an[g]=j}
+let i=0;for(const id of ids){const g=/imani|rosa/.test(id)?'f':'m',o=(await new GLTFLoader().loadAsync(`assets/chars/${id}.glb`)).scene;s.add(o);
+const A=an[g],C=A.clips[clip],R=new Int16Array(A.buf,C.off,C.n*A.bones.length*4),P=new Float32Array(A.buf.slice(C.poff,C.poff+C.n*12));const f=Math.min(C.n-1,Math.round(at*15));
+const root=o.getObjectByName('Bip01');root.position.set(0,0,0);root.quaternion.identity();if(!i)console.log('scale',root.scale.x);
+A.bones.forEach((n,j)=>{const b=o.getObjectByName(n.replace(/ /g,'_'));if(!b)return;const k=(f*A.bones.length+j)*4;b.quaternion.set(R[k]/32767,R[k+1]/32767,R[k+2]/32767,R[k+3]/32767).normalize();if(!j)b.position.set(P[f*3]*100,P[f*3+1]*100,P[f*3+2]*100)});
+o.position.x=(i-(ids.length-1)/2)*1.0;
+o.traverse(m=>{if(!m.isMesh)return;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;const n=m.material.name;console.log(id,m.name,n,m.geometry.attributes.position.count,Object.keys(m.morphTargetDictionary||{}).join(','));
+m.material=n=='opacity'?new T.MeshStandardMaterial({map:tx(id+'_hair.webp',1),alphaTest:.35,roughness:.6,side:2}):new T.MeshStandardMaterial({map:tx(`${id}_${n}_c.webp`,1),normalMap:tx(`${id}_${n}_n.webp`),roughness:n=='head'?.55:.85})});
+if(!i){s.updateMatrixWorld(true);const v=new T.Vector3();for(const b of['Bip01_L_Hand','Bip01_R_Hand','Bip01_Head','Bip01_Pelvis','Bip01_L_Forearm','Bip01_L_Thigh','Bip01_L_Calf'])console.log(b,o.getObjectByName(b).getWorldPosition(v).toArray().map(x=>x.toFixed(3)).join(' '))}i++}
+const fl=new T.Mesh(new T.PlaneGeometry(20,20),new T.MeshStandardMaterial({color:'#666'}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;s.add(fl);
+const cx=+q.get('cx')||0,cy=+q.get('cy')||1.15,cz=+q.get('cz')||7,ty=+q.get('ty')||.8;c.position.set(cx,cy,cz);c.lookAt(+q.get('tx')||0,ty,0);if(q.get('fov')){c.fov=+q.get('fov');c.updateProjectionMatrix()}
+await new Promise(r=>{const w=()=>{let ok=1;s.traverse(m=>{if(m.isMesh&&m.material.map&&!m.material.map.image)ok=0});ok?r():setTimeout(w,50)};w()});await new Promise(r=>setTimeout(r,400));r.render(s,c);window.ready=1;
+</script>

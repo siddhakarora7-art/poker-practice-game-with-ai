@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nightriver Poker</title>
+<meta name="claude:search" content="A 3D Texas Hold'em poker game set in a penthouse above a bay city at sunset and night. Players sit at a table with five animated computer opponents, play cash games or tournaments with free practice chips, and get graded by a coach after every decision. It also has a 112-lesson poker course in four levels from beginner to elite, with exams, playable hands, 15 endless drills, an equity calculator, range charts and personal stats. Also known as a poker trainer or poker simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Learn poker properly, then play it. A free 3D table with five opponents, a coach and 112 lessons. Practice chips only.">
+<link rel="canonical" href="https://siddhakarora7-art.github.io/poker-practice-game-with-ai/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nightriver Poker">
+<meta property="og:description" content="Learn poker properly, then play it. A free 3D table with five opponents, a coach and 112 lessons. Practice chips only.">
+<meta property="og:url" content="https://siddhakarora7-art.github.io/poker-practice-game-with-ai/">
+<meta property="og:image" content="https://siddhakarora7-art.github.io/poker-practice-game-with-ai/assets/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,300..900;1,62..125,300..900&display=swap">
+<link rel="stylesheet" href="css/ui.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl" aria-label="Poker table"></canvas>
+<div id="load"><div><h1>Nightriver</h1><p id="ltxt">Setting the table</p><div class="lbar"><i id="lbar"></i></div><p id="ltip"></p></div></div>
+
+<main id="menu" hidden></main>
+<main id="page" hidden></main>
+
+<section id="hud" hidden aria-label="Game">
+  <header id="top">
+    <button class="ico" id="bMenu" type="button">Leave</button><span id="info"></span><span class="sp"></span>
+    <button class="ico" id="bCam" type="button">Camera</button><button class="ico" id="bSet" type="button">Settings</button><button class="ico" id="bFull" type="button">Full screen</button>
+  </header>
+  <div id="tags"></div><div id="pot" aria-live="polite"></div><div id="flash" role="status"></div>
+  <aside id="coach" aria-label="Coach"></aside>
+  <div id="result" role="status"></div>
+  <div id="note" role="dialog" aria-label="Guide" hidden></div>
+  <div id="dock"><div id="me"></div><div id="act"></div></div>
+</section>
+<div id="sheet" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

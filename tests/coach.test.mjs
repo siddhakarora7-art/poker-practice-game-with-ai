@@ -1,0 +1,5 @@
+// Long simulations, one process each, so they run side by side. A single 2,200-hand run carries about +-40 bb/100 of
+// noise, so the claim tested is the pooled win rate, with each run only required not to be a significant loser.
+import{test}from'node:test';import assert from'node:assert/strict';import{execFile}from'node:child_process';import{fileURLToPath}from'node:url';
+const run=(l,s)=>new Promise((k,f)=>execFile('node',[fileURLToPath(new URL('./sim.mjs',import.meta.url)),l,s,'2200'],(e,o)=>{if(e)return f(e);const m=o.match(/bb\/100 (-?[\d.]+) \+- ([\d.]+)/);k([+m[1],+m[2]])}));
+test('playing the coach line wins across table levels (8,800 hands pooled)',async()=>{const J=[['friendly',2],['club',2],['shark',2],['club',3]],r=await Promise.all(J.map(a=>run(...a)));const mean=r.reduce((a,b)=>a+b[0],0)/4,se=Math.sqrt(r.reduce((a,b)=>a+b[1]**2,0))/4;console.log(J.map((a,i)=>`${a.join(' ')}: ${r[i][0]} +- ${r[i][1]}`).join(', '),`| pooled ${mean.toFixed(1)} +- ${se.toFixed(1)}`);assert.ok(mean-1.65*se>0);for(const[x,e]of r)assert.ok(x>-1.65*e)});

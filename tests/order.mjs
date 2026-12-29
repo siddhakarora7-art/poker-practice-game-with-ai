@@ -1,0 +1,5 @@
+import {evaluate,rng,shuffled}from'../js/engine.js';import{GRID,COMBOS,COMBO_KEY}from'../js/ranges.js';import fs from'fs';
+const r=rng(42),eq={},N=26000;const seen=[...new Set(GRID)];
+for(const k of seen){const[a,b]=COMBOS[COMBO_KEY.indexOf(k)];let w=0;for(let i=0;i<N;i++){const u=new Set([a,b]),x=[];while(x.length<7){const c=Math.floor(r()*52);if(!u.has(c)){u.add(c);x.push(c)}}const A=evaluate(a,b,x[2],x[3],x[4],x[5],x[6]),B=evaluate(x[0],x[1],x[2],x[3],x[4],x[5],x[6]);w+=A>B?1:A===B?.5:0}eq[k]=w/N}
+const l=seen.sort((x,y)=>eq[y]-eq[x]);let s=fs.readFileSync(new URL('../js/ranges.js',import.meta.url),'utf8').replace(/\nsetOrder\('.*?\n|\nexport const EQ_RANDOM.*?\n/gs,'\n').trimEnd();
+s+=`\nsetOrder('${l.join(' ')}'.split(' '));\nexport const EQ_RANDOM = ${JSON.stringify(Object.fromEntries(l.map(k=>[k,+eq[k].toFixed(3)])))};\n`;fs.writeFileSync(new URL('../js/ranges.js',import.meta.url),s);console.log(l.length,l.slice(0,12).join(' '),'...',l.slice(-5).join(' '),eq.AA,eq['72o'],eq['32o']);

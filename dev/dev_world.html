@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset=utf8><style>html,body{margin:0;height:100%;background:#000}canvas{width:100%;height:100%;display:block}</style><canvas id=c></canvas><script type=importmap>{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script><script type=module>
+import{World}from'./js/world.js';import{card}from'./js/engine.js';
+const q=new URLSearchParams(location.search),w=window.w=new World(document.getElementById('c'));w.setQuality(q.get('q')||'high');const man=await(await fetch('assets/manifest.json')).json();await w.load('assets/',man,()=>{});
+w.tod=w.todT=+(q.get('tod')||0);w.applyTod();w.room.probe(true);
+const ids=['dez','rosa','imani','kenji','walt'],ph=[1,2,3,5,6];w.seatActor(4,'dealer');ph.forEach((p,i)=>w.seatActor(p,ids[i]));
+window.step=async(s,n=Math.ceil(s/.05))=>{const r=w.post.render;w.post.render=()=>{};for(let i=0;i<n;i++){w.frame(.05);for(let k=0;k<8;k++)await 0}w.post.render=r};
+const sc=q.get('s')||'play';if(sc!=='menu'){w.shoot(q.get('cam')||'hero',+q.get('arg')||0,0);[0,...ph].forEach((p,i)=>w.setStack(p,[200,340,188,260,95,420][i]));w.setButton(3,true);
+const D=w.deal([1,2,3,5,6,0],[card('As'),card('Kh')],0);await step(3.4);
+if(sc==='play'||sc==='show'){w.bet(3,6,254);await step(1.6);w.bet(0,6,194);await step(1.4);w.fold(1);w.fold(6);await step(1.2);w.collect(18,[0,3]);await step(1.1);w.board(['Ah','7c','Ks'].map(card),0);await step(1.6);w.bet(3,14,240);await step(1.5)}
+if(sc==='show'){w.board(['2d'].map(card),3);await step(1.4);w.board(['Tc'].map(card),4);await step(1.4);w.reveal(3,[card('Qd'),card('Qc')]);w.highlight(['As','Kh','Ah','Ks','Tc'].map(card));await step(1);w.face(3,'frown')}}
+else w.clock=+q.get('t')||8;
+if(q.get('tune'))await eval('(async()=>{'+q.get('tune')+'})()');await step(.4);w.frame(.016);w.frame(.016);window.ready=1;
+</script>
