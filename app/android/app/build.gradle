@@ -22,6 +22,11 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    lint {
+        // the SARIF writer in this Android Gradle plugin crashes, so only plain text and HTML reports
+        sarifReport = false
+        textReport = true
+    }
     buildTypes {
         release {
             minifyEnabled true
